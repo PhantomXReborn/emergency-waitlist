@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin – Triage Queue</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header><h1>Triage Admin – Waitlist</h1></header>
+  <main class="admin">
+    <section class="card">
+      <h2>Register a patient</h2>
+      <form id="new-patient">
+        <label>First name <input name="first_name" required /></label>
+        <label>Last name <input name="last_name" required /></label>
+        <label>3-letter code
+          <input name="patient_code" maxlength="3" minlength="3" required />
+        </label>
+        <label>Date of birth <input type="date" name="date_of_birth" required /></label>
+        <label>Priority
+          <select name="priority_id" id="priority-select" required></select>
+        </label>
+        <label>Doctor
+          <select name="doctor_id" id="doctor-select" required></select>
+        </label>
+        <label>Room
+          <select name="room_id" id="room-select"></select>
+        </label>
+        <button type="submit">Add to queue</button>
+      </form>
+      <p id="new-error" class="error" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2>Current queue</h2>
+      <button id="refresh">Refresh</button>
+      <table id="queue">
+        <thead>
+          <tr>
+            <th>#</th><th>Patient</th><th>Code</th><th>Priority</th>
+            <th>Arrived</th><th>Est. wait</th><th>Status</th><th>Room</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="js/admin.js"></script>
+</body>
+</html>
