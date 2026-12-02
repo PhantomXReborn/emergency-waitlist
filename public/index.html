@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ER Triage</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header><h1>Emergency Room Triage</h1></header>
+  <main class="landing">
+    <section class="card">
+      <h2>I'm a Patient</h2>
+      <p>Sign in with your name and the 3-letter code given at intake.</p>
+      <form id="patient-login">
+        <label>First name <input name="first_name" required /></label>
+        <label>Last name <input name="last_name" required /></label>
+        <label>3-letter code
+          <input name="patient_code" maxlength="3" minlength="3" required />
+        </label>
+        <button type="submit">Check my wait</button>
+      </form>
+      <p id="login-error" class="error" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2>I'm Triage Staff</h2>
+      <p>View and manage the full waitlist.</p>
+      <p><a class="button" href="admin.html">Open admin dashboard</a></p>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById('patient-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const body = {
+        first_name: f.first_name.value,
+        last_name: f.last_name.value,
+        patient_code: f.patient_code.value,
+      };
+      const err = document.getElementById('login-error');
+      err.hidden = true;
+      const r = await fetch('/api/patient/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        err.textContent = data.error || 'Login failed';
+        err.hidden = false;
+        return;
+      }
+      localStorage.setItem('patient', JSON.stringify(data.patient));
+      location.href = 'patient.html';
+    });
+  </script>
+</body>
+</html>
