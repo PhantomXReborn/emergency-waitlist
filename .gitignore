@@ -1,0 +1,4 @@
+node_modules/
+triage.db
+triage.db-journal
+.DS_Store
