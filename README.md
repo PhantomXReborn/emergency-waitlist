@@ -28,6 +28,8 @@ patient still ahead in the queue.
 3. `npm run seed` — creates `triage.db`, applies `schema.sql`, inserts seed data.
 4. `npm start` — runs the server at `http://localhost:3000`.
 
+![Terminal_Script](run_program.png)
+
 Routes:
 - `GET /` → landing + patient login
 - `GET /admin.html` → admin dashboard
