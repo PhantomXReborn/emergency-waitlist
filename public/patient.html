@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My ER Wait</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header><h1>My ER Wait</h1></header>
+  <main class="card">
+    <p><a href="index.html" onclick="localStorage.removeItem('patient')">← Sign out</a></p>
+    <h2 id="who">—</h2>
+    <p class="status">Status: <strong id="status">—</strong></p>
+    <p class="wait">Estimated wait: <strong id="wait">—</strong> minutes</p>
+    <p class="note">Estimates refresh automatically every 15 seconds.</p>
+  </main>
+  <script src="js/patient.js"></script>
+</body>
+</html>
