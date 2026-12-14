@@ -3,8 +3,7 @@
 Assignment #3 – Hospital Triage App.
 
 ## Team
-- <Your Name>
-- <Teammate Name(s)>
+- Reece Hannah (Me)
 
 ## What it does
 A triage web app where:
@@ -26,9 +25,7 @@ patient still ahead in the queue.
 1. Install Node.js 18+.
 2. `npm install`
 3. `npm run seed` — creates `triage.db`, applies `schema.sql`, inserts seed data.
-4. `npm start` — runs the server at `http://localhost:3000`.
-
-![Terminal_Script](run_program.png)
+4. `npm start` — runs the server at `http://localhost:3000/patients`.
 
 Routes:
 - `GET /` → landing + patient login

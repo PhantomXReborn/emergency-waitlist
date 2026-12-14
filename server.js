@@ -7,7 +7,14 @@ const db = init();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+// Serve static assets (css, js) from the public folder
 app.use(express.static(path.join(__dirname, 'public')));
+
+// ---------- HTML Routes ----------
+// Explicitly serve HTML files from the root directory
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/admin.html', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
+app.get('/patient.html', (req, res) => res.sendFile(path.join(__dirname, 'patient.html')));
 
 // ---------- helpers ----------
 // Numeric ordering of Priority.level because ERD stores it as VARCHAR.
@@ -105,7 +112,13 @@ app.get('/api/patient/:id/wait', (req, res) => {
   const row = db.prepare(`SELECT patient_id, status FROM Patient WHERE patient_id = ?`).get(id);
   if (!row) return res.status(404).json({ error: 'Patient not found' });
   const wait = row.status === 'DISCHARGED' ? 0 : estimateWaitMinutes(id);
-  res.json({ patient_id: id, status: row.status, estimated_wait_minutes: wait });
+  const assessment = latestAssessment(id);
+  res.json({ 
+    patient_id: id, 
+    status: row.status, 
+    estimated_wait_minutes: wait,
+    priority: assessment ? { level: assessment.level, label: assessment.label } : null
+  });
 });
 
 // ---------- admin routes ----------

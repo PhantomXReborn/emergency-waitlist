@@ -28,65 +28,72 @@ async function loadRooms() {
 }
 
 async function loadQueue() {
-  const r = await fetch('/api/admin/queue');
-  const rows = await r.json();
-  const tbody = $('#queue tbody');
+  try {
+    const r = await fetch('/api/admin/queue');
+    const rows = await r.json();
+    const tbody = $('#queue tbody');
 
-  tbody.innerHTML = rows.map((p, i) => `
-    <tr>
-      <td>${i + 1}</td>
-      <td>${p.first_name} ${p.last_name}</td>
-      <td>${p.patient_code}</td>
-      <td>${p.level ? `${p.level} – ${p.label}` : '—'}</td>
-      <td>${new Date(p.arrival_time + 'Z').toLocaleTimeString()}</td>
-      <td>${p.estimated_wait_minutes} min</td>
-      <td>${p.status}</td>
-      <td>${p.room_number || '—'}</td>
-      <td>
-        <select data-id="${p.patient_id}" class="status-select">
-          ${['WAITING','IN_TREATMENT','DISCHARGED'].map(s =>
-            `<option value="${s}" ${s === p.status ? 'selected' : ''}>${s}</option>`
-          ).join('')}
-        </select>
-        <select data-id="${p.patient_id}" class="priority-select">
-          <option value="">Re-triage…</option>
-          ${priorityCache.map(pr => `<option value="${pr.priority_id}">${pr.level} – ${pr.label}</option>`).join('')}
-        </select>
-      </td>
-    </tr>
-  `).join('');
+    tbody.innerHTML = rows.map((p, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${p.first_name} ${p.last_name}</td>
+        <td>${p.patient_code}</td>
+        <td>${p.level ? `${p.level} – ${p.label}` : '—'}</td>
+        <td>${new Date(p.arrival_time + 'Z').toLocaleTimeString()}</td>
+        <td>${p.estimated_wait_minutes} min</td>
+        <td>${p.status}</td>
+        <td>${p.room_number || '—'}</td>
+        <td>
+          <select data-id="${p.patient_id}" class="status-select">
+            ${['WAITING','IN_TREATMENT','DISCHARGED'].map(s =>
+              `<option value="${s}" ${s === p.status ? 'selected' : ''}>${s}</option>`
+            ).join('')}
+          </select>
+          <select data-id="${p.patient_id}" class="priority-select">
+            <option value="">Re-triage…</option>
+            ${priorityCache.map(pr => `<option value="${pr.priority_id}">${pr.level} – ${pr.label}</option>`).join('')}
+          </select>
+        </td>
+      </tr>
+    `).join('');
 
-  document.querySelectorAll('.status-select').forEach(sel => {
-    sel.addEventListener('change', async (e) => {
-      await fetch(`/api/admin/patients/${e.target.dataset.id}/status`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: e.target.value }),
+    document.querySelectorAll('.status-select').forEach(sel => {
+      sel.addEventListener('change', async (e) => {
+        await fetch(`/api/admin/patients/${e.target.dataset.id}/status`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: e.target.value }),
+        });
+        loadQueue();
+        loadRooms();
       });
-      loadQueue();
-      loadRooms();
     });
-  });
 
-  document.querySelectorAll('.priority-select').forEach(sel => {
-    sel.addEventListener('change', async (e) => {
-      const pid = e.target.dataset.id;
-      const prId = Number(e.target.value);
-      if (!prId) return;
-      const doctorId = Number($('#doctor-select').value) || null;
-      if (!doctorId) {
-        alert('Select a doctor in the register form first to record the re-triage.');
-        e.target.value = '';
-        return;
-      }
-      await fetch(`/api/admin/patients/${pid}/priority`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ priority_id: prId, doctor_id: doctorId }),
+    document.querySelectorAll('.priority-select').forEach(sel => {
+      sel.addEventListener('change', async (e) => {
+        const pid = e.target.dataset.id;
+        const prId = Number(e.target.value);
+        if (!prId) return;
+        
+        // Use the doctor from the register form as a fallback, or prompt if empty
+        let doctorId = Number($('#doctor-select').value);
+        if (!doctorId) {
+          alert('Select a doctor in the register form first to record the re-triage.');
+          e.target.value = '';
+          return;
+        }
+
+        await fetch(`/api/admin/patients/${pid}/priority`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ priority_id: prId, doctor_id: doctorId }),
+        });
+        loadQueue();
       });
-      loadQueue();
     });
-  });
+  } catch (err) {
+    console.error('Failed to load queue:', err);
+  }
 }
 
 $('#new-patient').addEventListener('submit', async (e) => {
